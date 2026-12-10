@@ -82,9 +82,9 @@ object ast:
     def foldRight[A, B](fa: ExprF[A], lb: Eval[B])(f: (A, Eval[B]) => Eval[B]): Eval[B] = ???
     def foldLeft[A, B](fa: ExprF[A], b: B)(f: (B, A) => B): B = ???
 
-  given [A](using Eq[A]): Eq[ExprF[A]] = Eq.fromUniversalEquals
+  given [A]: Eq[ExprF[A]] = Eq.fromUniversalEquals
 
-  given [A](using Show[A]): Show[ExprF[A]] = Show.fromToString
+  given [A]: Show[ExprF[A]] = Show.fromToString
 
   /** Least fixpoint of `ExprF` as carrier object for the initial algebra. */
   type Expr = Fix[ExprF]

@@ -1,6 +1,5 @@
 package edu.luc.cs.cs371.simpleimperative
 
-import cats.Eq
 import higherkindness.droste.*
 
 import scala.util.{Failure, Success, Try}
@@ -120,7 +119,7 @@ object evaluate:
         while true do
           guard.eval match
             case Success(Cell.NULL) => return Success(Cell.NULL)
-            case Success(v) => body.eval : Unit
+            case Success(_) => body.eval : Unit
             case f@Failure(_) => return f
         Success(Cell.NULL)
 
