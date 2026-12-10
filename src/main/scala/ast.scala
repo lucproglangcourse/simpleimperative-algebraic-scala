@@ -10,15 +10,14 @@ import higherkindness.droste.data.Fix
 
 object ast:
 
-  /**
-    * An abstraction of a program element.
+  /** An abstraction of a program element.
     *
-    * Endofunctor for (nongeneric) F-algebra in the category Scala types.
-    * Note that `A` is not a generic item type of the resulting algebraic
-    * data type. As can be seen below, once we form `Expr` as the least
-    * fixpoint of `ExprF`, `A` will go away.
+    * Endofunctor for (nongeneric) F-algebra in the category Scala types. Note that `A` is not a
+    * generic item type of the resulting algebraic data type. As can be seen below, once we form
+    * `Expr` as the least fixpoint of `ExprF`, `A` will go away.
     *
-    * @tparam A argument of the endofunctor
+    * @tparam A
+    *   argument of the endofunctor
     */
   enum ExprF[+A] derives CanEqual:
     case Constant(value: Int) extends ExprF[Nothing]
@@ -34,12 +33,11 @@ object ast:
     case Loop(guard: A, body: A)
     case Assign(left: String, right: A)
   end ExprF
-  
+
   import ExprF.*
 
-  /**
-    * Declaration of `ExprF` as an instance of typeclass `Functor` in Cats.
-    * This requires us to define `map`.
+  /** Declaration of `ExprF` as an instance of typeclass `Functor` in Cats. This requires us to
+    * define `map`.
     */
   given Functor[ExprF] = new Functor[ExprF]:
     def map[A, B](fa: ExprF[A])(f: A => B): ExprF[B] = fa match
@@ -56,26 +54,26 @@ object ast:
       case Loop(g, b)      => Loop(f(g), f(b))
       case Assign(l, r)    => Assign(l, f(r))
 
-  /**
-    * Declaration of `ExprF` as an instance of typeclass `Traverse` in Cats.
-    * This requires us to define `traverse`.
+  /** Declaration of `ExprF` as an instance of typeclass `Traverse` in Cats. This requires us to
+    * define `traverse`.
     */
   given Traverse[ExprF] = new Traverse[ExprF]:
     import cats.*
     import cats.implicits.* // η = point, ∘ = map, ⊛ = apply2
-    override def traverse[G[_]: Applicative, A, B](fa: ExprF[A])(f: A => G[B]): G[ExprF[B]] = fa match
-      case c @ Constant(_) => c.pure[G]
-      case v @ Variable(_) => v.pure[G]
-      case UMinus(r)       => f(r).map(UMinus(_))
-      case Plus(l, r)      => (f(l), f(r)).mapN(Plus(_, _))
-      case Minus(l, r)     => (f(l), f(r)).mapN(Minus(_, _))
-      case Times(l, r)     => (f(l), f(r)).mapN(Times(_, _))
-      case Div(l, r)       => (f(l), f(r)).mapN(Div(_, _))
-      case Mod(l, r)       => (f(l), f(r)).mapN(Mod(_, _))
-      case Block(es)       => es.traverse(f).map(Block(_))
-      case Cond(g, t, e)   => (f(g), f(t), f(e)).mapN(Cond(_, _, _))
-      case Loop(g, b)      => (f(g), f(b)).mapN(Loop(_, _))
-      case Assign(l, r)    => f(r).map(Assign(l, _))
+    override def traverse[G[_]: Applicative, A, B](fa: ExprF[A])(f: A => G[B]): G[ExprF[B]] =
+      fa match
+        case c @ Constant(_) => c.pure[G]
+        case v @ Variable(_) => v.pure[G]
+        case UMinus(r)       => f(r).map(UMinus(_))
+        case Plus(l, r)      => (f(l), f(r)).mapN(Plus(_, _))
+        case Minus(l, r)     => (f(l), f(r)).mapN(Minus(_, _))
+        case Times(l, r)     => (f(l), f(r)).mapN(Times(_, _))
+        case Div(l, r)       => (f(l), f(r)).mapN(Div(_, _))
+        case Mod(l, r)       => (f(l), f(r)).mapN(Mod(_, _))
+        case Block(es)       => es.traverse(f).map(Block(_))
+        case Cond(g, t, e)   => (f(g), f(t), f(e)).mapN(Cond(_, _, _))
+        case Loop(g, b)      => (f(g), f(b)).mapN(Loop(_, _))
+        case Assign(l, r)    => f(r).map(Assign(l, _))
 
     // TODO working implementations of foldRight and foldLeft
     // see also expressions-algebraic-scala
@@ -107,5 +105,5 @@ object ast:
     def loop(g: Expr, b: Expr) = Fix(Loop(g, b))
     def assign(l: String, r: Expr) = Fix(Assign(l, r))
   end factory
-  
+
 end ast
